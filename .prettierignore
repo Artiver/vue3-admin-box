@@ -1,0 +1,5 @@
+node_modules
+dist
+pnpm-lock.yaml
+# 由 unplugin-vue-components 生成
+src/types/components.d.ts

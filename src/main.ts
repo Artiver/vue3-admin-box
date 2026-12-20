@@ -1,23 +1,21 @@
-import {createApp} from "vue";
-import "normalize.css"; // css初始化
-import "element-plus/dist/index.css"; // elementPlus css
-import "./assets/style/common.scss"; // 公共css
-import "./theme/modules/chinese/index.scss"; // 主题css
-import "@imengyu/vue3-context-menu/lib/vue3-context-menu.css"; // 右键菜单
-import App from "./App.vue";
-import router from "./router/index";
-import * as ElementPlusIconsVue from "@element-plus/icons-vue";
-import {createPinia} from "pinia";
-import piniaPluginPersistedstate from "pinia-plugin-persistedstate";
+import { createApp } from "vue"
+import { createPinia } from "pinia"
+import piniaPluginPersistedstate from "pinia-plugin-persistedstate"
+// Element Plus 组件CSS
+import "element-plus/es/components/notification/style/css"
+import "element-plus/es/components/message/style/css"
+import "element-plus/es/components/message-box/style/css"
+// Element Plus 暗色模式（html.dark）；是否开启由 theme/useTheme.ts 根据主题风格切换
+import "element-plus/theme-chalk/dark/css-vars.css"
+import "./assets/style/common.scss"
+import App from "./App.vue"
+import router from "./router"
+import { useTheme } from "./theme/useTheme"
 
-const pinia = createPinia();
-pinia.use(piniaPluginPersistedstate);
+const pinia = createPinia()
+pinia.use(piniaPluginPersistedstate)
 
-const app = createApp(App);
-// 注册所有图标
-for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
-  app.component(key, component);
-}
-app.use(pinia);
-app.use(router);
-app.mount("#app");
+// 挂载前把持久化的主题写成 CSS 变量，首屏渲染时主题已经就绪
+useTheme(pinia)
+
+createApp(App).use(pinia).use(router).mount("#app")

@@ -1,0 +1,155 @@
+// 全局 Element Plus 皮肤：统一圆角、描边与阴影，与 dashboard 的卡片风格保持一致。
+// 主题变量（--system-*）挂在 body 上，因此这里也写在 body / 组件选择器上，
+// 避免 :root 解析 var(--system-*) 时取不到值。
+// 选择器带 body 前缀是为了稳定压过 Element Plus 组件自身的变量声明，不受样式加载顺序影响。
+
+body {
+  --el-border-radius-base: var(--app-radius-sm);
+  --el-border-radius-small: var(--app-radius-xs);
+  --el-border-radius-round: 999px;
+
+  --el-box-shadow-lighter: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --el-box-shadow-light: var(--app-card-shadow);
+  --el-box-shadow: var(--app-card-shadow-hover);
+  --el-box-shadow-dark: 0 16px 48px rgba(0, 0, 0, 0.18);
+
+  // 字号跟随「字体设置」，Element Plus 组件内部统一用 --el-font-size-* 取字号
+  --el-font-size-extra-small: calc(var(--app-font-size, 14px) - 2px);
+  --el-font-size-small: calc(var(--app-font-size, 14px) - 1px);
+  --el-font-size-base: var(--app-font-size, 14px);
+  --el-font-size-medium: calc(var(--app-font-size, 14px) + 2px);
+  --el-font-size-large: calc(var(--app-font-size, 14px) + 4px);
+  --el-font-size-extra-large: calc(var(--app-font-size, 14px) + 6px);
+}
+
+// 卡片：主题描边 + 12px 圆角，阴影跟随 shadow 属性，悬停时抬升
+body .el-card {
+  --el-card-border-radius: var(--app-radius-md);
+  --el-card-border-color: var(--app-card-border-color);
+  --el-card-bg-color: var(--app-card-background);
+}
+
+body .el-card.is-always-shadow {
+  box-shadow: var(--app-card-shadow);
+}
+
+body .el-card.is-hover-shadow {
+  box-shadow: var(--app-card-shadow);
+}
+
+body .el-card.is-hover-shadow:hover,
+body .el-card.is-hover-shadow:focus {
+  box-shadow: var(--app-card-shadow-hover);
+}
+
+// 弹层：对话框、消息框、通知、气泡与抽屉
+body .el-dialog {
+  --el-dialog-border-radius: var(--app-radius-md);
+}
+
+body .el-message-box {
+  --el-messagebox-border-radius: var(--app-radius-md);
+}
+
+body .el-notification {
+  --el-notification-radius: var(--app-radius-md);
+  --el-notification-shadow: var(--app-card-shadow-hover);
+}
+
+body .el-popper {
+  --el-popper-border-radius: var(--app-radius-sm);
+}
+
+body .el-menu--popup {
+  border-radius: var(--app-radius-sm);
+}
+
+body .el-drawer.rtl {
+  border-radius: var(--app-radius-md) 0 0 var(--app-radius-md);
+}
+
+body .el-drawer.ltr {
+  border-radius: 0 var(--app-radius-md) var(--app-radius-md) 0;
+}
+
+body .el-drawer.ttb {
+  border-radius: 0 0 var(--app-radius-md) var(--app-radius-md);
+}
+
+body .el-drawer.btt {
+  border-radius: var(--app-radius-md) var(--app-radius-md) 0 0;
+}
+
+// 标签、分页、提示条
+body .el-tag {
+  --el-tag-border-radius: var(--app-radius-xs);
+}
+
+body .el-pagination {
+  --el-pagination-border-radius: var(--app-radius-xs);
+}
+
+body .el-alert {
+  --el-alert-border-radius-base: var(--app-radius-sm);
+}
+
+// 下拉 / 选择器选项：圆角悬停块
+body .el-dropdown-menu__item,
+body .el-select-dropdown__item {
+  margin: 0 6px;
+  border-radius: var(--app-radius-xs);
+}
+
+// 表格：单独使用时是一张圆角卡片；放进卡片 / 弹层后回归扁平，避免出现双层描边。
+// 卡片与弹层内的表格统一为紧凑排版，业务组件不再各自重复一份 :deep(.el-table) 皮肤。
+body .el-table {
+  --el-table-border-color: var(--app-card-border-color);
+  --el-table-header-bg-color: color-mix(in srgb, var(--system-page-color) 3%, var(--app-card-background));
+  --el-table-header-text-color: var(--system-page-tip-color);
+  --el-table-text-color: var(--system-page-color);
+  --el-table-row-hover-bg-color: color-mix(in srgb, var(--system-primary-color) 6%, transparent);
+  --el-table-bg-color: var(--app-card-background);
+  --el-table-tr-bg-color: var(--app-card-background);
+  border: 1px solid var(--app-card-border-color);
+  border-radius: var(--app-radius-md);
+  background-color: var(--app-card-background);
+  box-shadow: var(--app-card-shadow);
+}
+
+body .el-card .el-table,
+body .app-card .el-table,
+body .el-dialog .el-table,
+body .el-drawer .el-table {
+  --el-table-header-bg-color: transparent;
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+
+  th.el-table__cell {
+    padding: 8px 0;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  td.el-table__cell {
+    padding: 10px 0;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .el-table__inner-wrapper::before {
+    display: none;
+  }
+}
+
+// 复选框与滚动条：跟随整体圆润风格
+body .el-checkbox__inner {
+  border-radius: 4px;
+}
+
+body .el-scrollbar__thumb {
+  border-radius: 999px;
+}

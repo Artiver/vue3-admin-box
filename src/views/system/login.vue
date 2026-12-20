@@ -2,51 +2,49 @@
   <div class="container">
     <div class="box">
       <div class="login-content-left">
-        <img :src="loginLeftPng" alt="loginImg"/>
+        <img :src="loginLeftPng" alt="loginImg" />
         <div class="login-content-left-mask">
           <div>{{ systemTitle }}</div>
           <div>{{ systemSubTitle }}</div>
         </div>
       </div>
       <div class="box-inner">
-        <h1>{{ WelcomeDescription }}</h1>
-        <el-form class="form">
-          <el-input
-              size="large"
-              v-model="form.username"
-              placeholder="Username"
-              type="text"
-              maxlength="50"
-          >
-            <template #prepend>
-              <el-icon>
-                <User/>
-              </el-icon>
-            </template>
-          </el-input>
-          <el-input
-              size="large"
-              ref="password"
+        <h1>{{ welcomeDescription }}</h1>
+        <el-form ref="formRef" :model="form" :rules="rules" @submit.prevent="submit">
+          <el-form-item prop="username">
+            <el-input v-model="form.username" size="large" placeholder="用户名" maxlength="50">
+              <template #prepend>
+                <el-icon>
+                  <User />
+                </el-icon>
+              </template>
+            </el-input>
+          </el-form-item>
+          <el-form-item prop="password">
+            <el-input
               v-model="form.password"
+              size="large"
               :type="passwordType"
-              placeholder="Password"
+              placeholder="密码"
               name="password"
               maxlength="50"
-          >
-            <template #prepend>
-              <el-icon>
-                <Key/>
-              </el-icon>
-            </template>
-            <template #append>
-              <el-icon>
-                <ViewEye @mousedown="viewPassword" @mouseup="hidePassword"/>
-              </el-icon>
-            </template>
-          </el-input>
-          <el-button type="primary" :loading="form.loading" @click="submit" style="width: 100%;" size="default">
-            Login
-          </el-button>
+              @keyup.enter="submit"
+            >
+              <template #prepend>
+                <el-icon>
+                  <Key />
+                </el-icon>
+              </template>
+              <template #append>
+                <el-icon @mousedown="showPassword" @mouseup="hidePassword">
+                  <View />
+                </el-icon>
+              </template>
+            </el-input>
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" :loading="form.loading" style="width: 100%" @click="submit">登录</el-button>
+          </el-form-item>
         </el-form>
       </div>
     </div>
@@ -54,66 +52,61 @@
 </template>
 
 <script setup lang="ts">
-import {reactive, ref} from "vue";
-import elMessage from "@/utils/system/element-ui-wrap";
-import loginLeftPng from "@/assets/login/left.jpg";
-import {systemSubTitle, systemTitle, WelcomeDescription} from "@/config/index";
-import {Key, User, View as ViewEye} from "@element-plus/icons-vue";
-import {useUserStore} from "@/stores/user";
+import { reactive, ref, useTemplateRef } from "vue"
+import { useRouter } from "vue-router"
+import { ElMessage } from "element-plus"
+import type { FormInstance, FormRules } from "element-plus"
+import { Key, User, View } from "@element-plus/icons-vue"
+import loginLeftPng from "@/assets/login/left.jpg"
+import { systemSubTitle, systemTitle, welcomeDescription } from "@/config/index"
+import { useUserStore } from "@/stores/user"
 
-const userStore = useUserStore();
+const router = useRouter()
+const userStore = useUserStore()
+const formRef = useTemplateRef<FormInstance>("formRef")
+
 const form = reactive({
   username: "",
   password: "",
-  loading: false
-});
-const passwordType = ref("password");
+  loading: false,
+})
+const passwordType = ref<"password" | "text">("password")
 
-function viewPassword() {
-  passwordType.value = "";
+const rules: FormRules<typeof form> = {
+  username: [{ required: true, message: "请输入用户名", trigger: "blur" }],
+  password: [{ required: true, message: "请输入密码", trigger: "blur" }],
+}
+
+function showPassword() {
+  passwordType.value = "text"
 }
 
 function hidePassword() {
-  passwordType.value = "password";
+  passwordType.value = "password"
 }
 
-function checkForm() {
-  return new Promise((resolve) => {
-    if (form.username === "") {
-      elMessage.msgWarning("username is empty");
-      return;
-    }
-    if (form.password === "") {
-      elMessage.msgWarning("password is empty");
-      return;
-    }
-    resolve(true);
-  });
-}
-
-function submit() {
-  checkForm().then(() => {
-    form.loading = true;
-    let params = {
-      username: form.username,
-      password: form.password
-    };
-    userStore.logIn(params).then(() => {
-      elMessage.msgSuccess("Login successfully");
-      location.reload();
-    }).catch(() => {
-    }).finally(() => {
-      form.loading = false;
-    })
-  });
+async function submit() {
+  const valid = await formRef.value?.validate().catch(() => false)
+  if (!valid) {
+    return
+  }
+  form.loading = true
+  try {
+    await userStore.logIn({ username: form.username, password: form.password })
+    ElMessage.success("登录成功")
+    await router.replace("/")
+  } finally {
+    form.loading = false
+  }
 }
 </script>
 
 <style scoped lang="scss">
 .container {
   position: relative;
-  width: 100vw;
-  height: 100vh;
+  // #app 已撑满视口；不要用 100vw / 100vh，它们会把滚动条的宽度也算进去
+  width: 100%;
+  min-height: 100%;
   background: #fff url("@/assets/login/bg.png") no-repeat center;
   overflow: hidden;
   background-size: cover;
@@ -126,12 +119,13 @@ function submit() {
     left: 50%;
     top: 50%;
     background: white;
-    border-radius: 8px;
+    border-radius: var(--app-radius-lg);
     transform: translate(-50%, -50%);
     height: 440px;
     overflow: hidden;
-    box-shadow: 0 6px 20px 5px rgba(152, 152, 152, 0.1),
-    0 16px 24px 2px rgba(117, 117, 117, 0.14);
+    box-shadow:
+      0 18px 48px rgba(0, 0, 0, 0.16),
+      0 2px 8px rgba(0, 0, 0, 0.06);
 
     .login-content-left {
       position: relative;
@@ -171,24 +165,9 @@ function submit() {
         text-align: center;
       }
 
-      .form {
+      .el-form {
         width: 80%;
         margin: 50px auto 15px;
-
-        .el-input {
-          margin-bottom: 20px;
-        }
-
-        .password-icon {
-          cursor: pointer;
-          color: #409eff;
-        }
-      }
-
-      .fixed-top-right {
-        position: absolute;
-        top: 10px;
-        right: 10px;
       }
     }
   }
@@ -198,19 +177,20 @@ function submit() {
   .login-content-left {
     display: none;
   }
+
   .box {
-    width: 500px !important;
+    width: 500px;
   }
 }
 
 @media screen and (max-width: 750px) {
-  .container .box, .container .box-inner {
-    width: 100vw !important;
-    height: 100vh;
+  // 铺满整个视口。选择器要写到与上面嵌套的 .container .box .box-inner 同级，才能覆盖 500px 的固定宽度
+  .container .box,
+  .container .box .box-inner {
+    width: 100%;
+    height: 100%;
     box-shadow: none;
-    left: 0;
-    top: 0;
-    transform: none;
+    border-radius: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -219,6 +199,12 @@ function submit() {
     h1 {
       margin-top: 0;
     }
+  }
+
+  .container .box {
+    left: 0;
+    top: 0;
+    transform: none;
   }
 }
 </style>

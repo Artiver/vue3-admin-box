@@ -1,0 +1,18 @@
+// 全局重置：只保留项目需要的最小集合。
+// Element Plus 的组件样式各自处理了 margin / box-sizing，这里补的是浏览器默认样式与项目自己的元素。
+
+// 浏览器默认 body { margin: 8px }，会让整页高度的布局多出 16px 而出现横纵滚动条。
+// html / body / #app 撑满视口后，整页布局（Layout、登录页）用 height: 100% 即可，不再依赖 100vh / 100vw
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+// 统一盒模型，width / height 直接写成最终尺寸
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}

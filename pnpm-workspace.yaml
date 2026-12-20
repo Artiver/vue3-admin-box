@@ -1,4 +1,3 @@
 allowBuilds:
-  '@parcel/watcher': false
-  es5-ext: false
-  vue-demi: false
+  # sass
+  "@parcel/watcher": true

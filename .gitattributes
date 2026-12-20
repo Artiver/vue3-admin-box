@@ -1,0 +1,24 @@
+# 统一换行符：仓库内与所有平台检出均为 LF
+* text=auto eol=lf
+
+# 显式声明二进制文件，避免被当作文本处理
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.bmp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+*.pdf binary
+*.xlsx binary
+*.zip binary
+
+# Windows 专用脚本若将来加入，必须保持 CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf

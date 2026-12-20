@@ -1,9 +1,36 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
 node_modules
+.DS_Store
 dist
-yarn.lock
-pnpm-lock.yaml
-.vscode
+dist-ssr
+coverage
+*.local
+
+# Editor directories and files
 .idea
-auto-imports.d.ts
-components.d.ts
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
 *.tsbuildinfo
+
+.eslintcache
+
+# Vitest
+__screenshots__/
+
+# Vite
+*.timestamp-*-*.mjs
+
+# AI Tool
+.acl-recovery

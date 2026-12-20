@@ -1,77 +1,35 @@
-import {defineConfig} from "vite";
-import vue from "@vitejs/plugin-vue";
-import {fileURLToPath, URL} from "node:url";
-import AutoImport from "unplugin-auto-import/vite";
-import Components from "unplugin-vue-components/vite";
-import {ElementPlusResolver} from "unplugin-vue-components/resolvers";
+import { fileURLToPath, URL } from "node:url"
 
-/**
- * @description-cn vite官网
- * https://vitejs.cn/config/ */
-export default defineConfig(() => {
-  return {
-    base: "./",
-    resolve: {
-      alias: {
-        "@": fileURLToPath(new URL("./src", import.meta.url))
-      }
+import { defineConfig } from "vite"
+import vue from "@vitejs/plugin-vue"
+import vueDevTools from "vite-plugin-vue-devtools"
+
+import Components from "unplugin-vue-components/vite"
+import { ElementPlusResolver } from "unplugin-vue-components/resolvers"
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [
+    vue(),
+    vueDevTools(),
+    Components({
+      resolvers: [ElementPlusResolver()],
+      // 声明文件放进 src/types，随仓库提交并纳入 vue-tsc 的类型检查
+      dts: "src/types/components.d.ts",
+    }),
+  ],
+  resolve: {
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
-    server: {
-      port: 3001,
-      host: "0.0.0.0",
-      open: false
-    },
-    build: {
-      rollupOptions: {
-        output: {}
-      }
-    },
-    plugins: [
-      vue(),
-      AutoImport({
-        // 自动导入 Vue 相关函数，如：ref, reactive, toRef 等
-        imports: ["vue"],
-        resolvers: [
-          // 自动导入 Element Plus 相关函数，如：ElMessage, ElMessageBox... (带样式)
-          ElementPlusResolver(),
-          // 自动导入图标组件
-          // IconsResolver({
-          //     prefix: "Icon",
-          // })
-        ],
-      }),
-      Components({
-        resolvers: [
-          // 自动导入 Element Plus 组件
-          ElementPlusResolver(),
-          // 自动注册图标组件
-          // IconsResolver({
-          //     enabledCollections: ["ep"],
-          // }),
-        ],
-      }),
-      // Icons({
-      //     autoInstall: true,
-      // }),
-    ],
-    css: {
-      preprocessorOptions: {
-        scss: {}
+  },
+  server: {
+    proxy: {
+      // 与 .env.development 的 VITE_BASE_URL 对应
+      "/api": {
+        target: "http://localhost:8080",
+        changeOrigin: true,
       },
-      postcss: {
-        plugins: [
-          {
-            postcssPlugin: "internal:charset-removal",
-            AtRule: {
-              charset: (atRule: { name: string; remove: () => void }) => {
-                if (atRule.name === "charset") {
-                  atRule.remove();
-                }
-              }
-            }
-          }
-        ],
-      },
-    }
-  };
-});
+    },
+  },
+})

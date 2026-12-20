@@ -1,45 +1,25 @@
-import globals from "globals";
-import pluginVue from "eslint-plugin-vue";
-import vueParser from "vue-eslint-parser";
-import tseslint from "typescript-eslint";
+import { defineConfigWithVueTs, vueTsConfigs } from "@vue/eslint-config-typescript"
+import pluginVue from "eslint-plugin-vue"
+import skipFormatting from "eslint-config-prettier/flat"
 
-export default tseslint.config(
-    {files: ["**/*.{js,mjs,cjs,ts,mts,cts,vue}"]},
-    {languageOptions: {globals: globals.browser}},
-    ...tseslint.configs.recommended,
-    ...pluginVue.configs["flat/essential"],
-    {
-        // .vue 文件由 vue-eslint-parser 解析模板，<script lang="ts"> 交给 typescript-eslint 解析
-        files: ["**/*.vue"],
-        languageOptions: {
-            parser: vueParser,
-            parserOptions: {
-                parser: tseslint.parser,
-                extraFileExtensions: [".vue"],
-            },
-        },
-        rules: {
-            // 允许单文件组件使用单词名
-            "vue/multi-word-component-names": "off",
-        },
+export default defineConfigWithVueTs(
+  { files: ["**/*.{ts,mts,tsx,vue}"] },
+  { ignores: ["dist/**", "node_modules/**", "src/types/components.d.ts"] },
+  pluginVue.configs["flat/essential"],
+  vueTsConfigs.recommended,
+  // 格式交给 Prettier，关闭所有与格式相关的规则
+  skipFormatting,
+  {
+    rules: {
+      // 直接解构 props 会丢失响应性，统一用 computed / toRefs
+      "vue/no-setup-props-reactivity-loss": "error",
+      // 项目约定：PascalCase 语义命名，允许 Layout / Login 这类单词名
+      "vue/multi-word-component-names": "off",
+      // `_` 前缀表示有意不使用的参数/变量；`const { a, ...rest } = obj` 里被丢弃的 a 不算未使用
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_", ignoreRestSiblings: true },
+      ],
     },
-    {
-        rules: {
-            "@typescript-eslint/no-unused-vars": ["error", {
-                argsIgnorePattern: "^_",
-                varsIgnorePattern: "^_",
-                caughtErrors: "none",
-            }],
-        },
-    },
-    {
-        files: ["**/*.d.ts"],
-        rules: {
-            // 类型声明文件中允许使用 any
-            "@typescript-eslint/no-explicit-any": "off",
-        },
-    },
-    {
-        ignores: ["dist/**", "node_modules/**", "public/**"],
-    },
-);
+  },
+)

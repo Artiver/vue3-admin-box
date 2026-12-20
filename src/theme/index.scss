@@ -1,50 +1,49 @@
-@use './modules/dark.scss';
+// 各主题的 --system-* 变量由 theme/useTheme.ts 在启动时写入 body（数据来自 theme/index.ts），
+// 这里不再重复维护一份默认值，只保留主题色及其派生的 Element Plus 变量映射。
 
 :root {
-  // 主题色
-  --system-primary-color: #409eff; // 可做背景色和文本色，用做背景色时，需要和--system-primary-text-color配合使用，避免文件颜色和主题色冲突
-  --system-primary-text-color: #fff; // 主题色作为背景色时使用
-
-  // logo颜色相关
-  --system-logo-color: #f1f1f1;
-  --system-logo-background: #263445;
-
-  // 菜单颜色相关
-  --system-menu-text-color: #bfcbd9;
-  --system-menu-background: #181f31;
-  --system-menu-children-background: #1f2d3d;
-  --system-menu-submenu-active-color: #fff;
-  --system-menu-hover-background: #203448;
-
-  // header区域
-  --system-header-background: #fff;
-  --system-header-text-color: #303133;
-  --system-header-breadcrumb-text-color: #606266;
-  --system-header-item-hover-color: rgba(0, 0, 0, .06);
-  --system-header-border-color: #d8dce5;
-  --system-header-tab-background: #fff;
-
-  // contaier区域，父框架
-  --system-container-background: #f0f2f5;
-  --system-container-main-background: #fff;
-
-  // 页面区域, 这一块是你在自己写的文件中使用主题，核心需要关注的地方
-  --system-page-background: #fff; // 主背景
-  --system-page-color: #303133; // 主要的文本颜色
-  --system-page-tip-color: rgba(0, 0, 0, 0.45); // 协助展示的文本颜色
-  --system-page-border-color: #ebeef5; // 通用的边框配置色，便于主题扩展
-
-  // element主题色修改
-  --el-color-primary: var(--system-primary-color);
+  // 主题色：可做背景色和文本色，用做背景色时需与 --system-primary-text-color 配合使用
+  --system-primary-color: #409eff;
+  --system-primary-text-color: #fff;
 }
 
-// 进度条颜色修改为主题色
+// Element Plus 的主色及 light/dark 变体是预编译的固定色值；
+// 写在 body 上（比 :root 更近的祖先）即可覆盖它们，并跟随主题色动态计算
+body {
+  --el-color-primary: var(--system-primary-color);
+  --el-color-primary-light-3: color-mix(in srgb, var(--system-primary-color) 70%, #fff);
+  --el-color-primary-light-5: color-mix(in srgb, var(--system-primary-color) 50%, #fff);
+  --el-color-primary-light-7: color-mix(in srgb, var(--system-primary-color) 30%, #fff);
+  --el-color-primary-light-8: color-mix(in srgb, var(--system-primary-color) 20%, #fff);
+  --el-color-primary-light-9: color-mix(in srgb, var(--system-primary-color) 10%, #fff);
+  --el-color-primary-dark-2: color-mix(in srgb, var(--system-primary-color) 80%, #000);
+}
+
+// 暗色模式下 Element Plus 的变体改为与 #141414 混色（与 element-plus/theme-chalk/dark/css-vars.css 的算法一致）
+html.dark body {
+  --el-color-primary-light-3: color-mix(in srgb, var(--system-primary-color) 70%, #141414);
+  --el-color-primary-light-5: color-mix(in srgb, var(--system-primary-color) 50%, #141414);
+  --el-color-primary-light-7: color-mix(in srgb, var(--system-primary-color) 30%, #141414);
+  --el-color-primary-light-8: color-mix(in srgb, var(--system-primary-color) 20%, #141414);
+  --el-color-primary-light-9: color-mix(in srgb, var(--system-primary-color) 10%, #141414);
+  --el-color-primary-dark-2: color-mix(in srgb, var(--system-primary-color) 80%, #fff);
+}
+
+// 水墨主题的本地背景图：路径相对本文件，由 Vite 解析；data-theme 由 theme/useTheme.ts 写在 body 上
+[data-theme="chinese"] .el-main {
+  background-image: url("./screen.webp");
+  background-size: 100% 100%;
+}
+
+// 进度条颜色跟随主题色
 body #nprogress .bar {
   background-color: var(--system-primary-color);
 }
 
 body #nprogress .peg {
-  box-shadow: 0 0 10px var(--system-primary-color), 0 0 5px var(--system-primary-color);
+  box-shadow:
+    0 0 10px var(--system-primary-color),
+    0 0 5px var(--system-primary-color);
 }
 
 body #nprogress .spinner-icon {
