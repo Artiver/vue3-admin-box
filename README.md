@@ -52,6 +52,23 @@ src/
 
 测试放在各模块的 `__tests__/` 目录下，运行 `pnpm run test`。
 
+# 部署到 GitHub Pages
+
+路由使用 `createWebHashHistory`（`#/` 形式的地址），静态托管不需要 404 回退配置；页面数据来自 `src/**/mock.ts`，不依赖后端接口。
+
+1. **配置部署路径**：仓库名不是 `vue3-admin-box` 时，改 `.env.production` 的 `VITE_PUBLIC_BASE`（形如 `/<仓库名>/`）；部署在根路径时留空。
+2. **工作流**：`.github/workflows/deploy.yml` 在推送到 `master` 时构建并发布 `dist`。
+3. **仓库设置**：`Settings → Pages → Build and deployment → Source` 选择 **GitHub Actions**，推送后在 `Actions` 里查看进度。
+
+本地验证构建产物：
+
+```shell
+pnpm run build && pnpm run preview
+# 预览地址为 http://localhost:4173/vue3-admin-box/
+```
+
+`public/.nojekyll` 用于避免 Jekyll 处理构建产物（丢弃 `_` 开头的文件）。
+
 # 预览
 
 ![login](assets/login.webp)

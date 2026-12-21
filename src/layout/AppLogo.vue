@@ -1,7 +1,7 @@
 <template>
   <div class="logo-container">
     <el-space :size="10">
-      <img src="/favicon.svg" alt="logo" />
+      <img :src="logoUrl" alt="logo" />
       <h1 v-if="!appStore.isCollapse">{{ systemTitle }}</h1>
     </el-space>
   </div>
@@ -12,6 +12,9 @@ import { systemTitle } from "@/config/index"
 import { useAppStore } from "@/stores/app"
 
 const appStore = useAppStore()
+
+// 走 base 前缀，部署在子路径（GitHub Pages）时也能取到 public 下的静态资源
+const logoUrl = `${import.meta.env.BASE_URL}favicon.svg`
 </script>
 
 <style scoped lang="scss">
