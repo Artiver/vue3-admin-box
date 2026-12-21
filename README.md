@@ -67,7 +67,7 @@ pnpm run build && pnpm run preview
 # 预览地址为 http://localhost:4173/vue3-admin-box/
 ```
 
-`public/.nojekyll` 用于避免 Jekyll 处理构建产物（丢弃 `_` 开头的文件）。
+`public/.nojekyll` 仅在改用分支发布（Deploy from a branch）时起作用，避免 Jekyll 丢弃 `_` 开头的文件；走上面的 Actions 发布则不需要，留着无副作用。
 
 # 预览
 
